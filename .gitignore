@@ -11,3 +11,4 @@ node_modules/
 next-env.d.ts
 *.tsbuildinfo
 *.log
+/PROJECT_STATUS.md

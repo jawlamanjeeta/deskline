@@ -81,4 +81,4 @@ The worker projects Deskline appointments into the configured calendar. It retri
 
 Use `-m apps.backend.calendar_sync --once` to process ready jobs and exit. Add `--reconcile` to queue appointments for re-sync.
 
-See [project status](PROJECT_STATUS.md) for verification and pending work, [benchmarks](BENCHMARKS.md) for measurement notes, and the [booking spec](docs/booking/booking-spec.md) for the demo business rules.
+See [benchmarks](BENCHMARKS.md) for measurement notes and the [booking spec](docs/booking/booking-spec.md) for the demo business rules.
