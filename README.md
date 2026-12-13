@@ -62,6 +62,8 @@ Run `docker compose up -d postgres` or use an existing local PostgreSQL instance
 
 Copy the sample JSON to define a different business, with its own time zone, services, resources, and weekly hours. Set `DESKLINE_BUSINESS_SLUG` to the matching slug and restart the API. The API selects that business server-side and uses PostgreSQL for slot availability. The API description is at [localhost:8000/docs](http://127.0.0.1:8000/docs).
 
+With the appointment API configured, the voice worker loads that business's services and hours. In the playground, ask for an available service and time. Deskline reads back the proposed change and waits for a separate yes. Keep the appointment reference for a later cancellation or reschedule.
+
 For database integration tests, migrate a separate PostgreSQL test database and point `DESKLINE_TEST_DATABASE_URL` to it before running the test suite.
 
 ### Google Calendar sync

@@ -5,10 +5,12 @@ import os
 from pathlib import Path
 
 from dotenv import load_dotenv
+from httpx2 import AsyncClient
 from livekit.agents import Agent, AgentServer, AgentSession, JobContext, JobProcess, cli, inference, llm
 from livekit.agents.voice import ConversationItemAddedEvent
 from livekit.plugins import deepgram, elevenlabs, silero
 
+from apps.voice_agent.appointment_agent import AppointmentAgent, BookingApiError, booking_request
 from apps.voice_agent.llm_provider import LLMSettings
 
 load_dotenv(Path(__file__).resolve().parents[2] / ".env")
@@ -39,9 +41,27 @@ server.setup_fnc = prewarm
 
 @server.rtc_session(agent_name="deskline")
 async def voice_session(ctx: JobContext) -> None:
+    agent = Agent(instructions=INSTRUCTIONS)
+    api_key = os.getenv("DESKLINE_APPOINTMENT_API_KEY", "").strip()
+    if api_key:
+        client = AsyncClient(
+            base_url=os.getenv("DESKLINE_APPOINTMENT_API_URL", "http://127.0.0.1:8000"),
+            headers={"Authorization": f"Bearer {api_key}"},
+            timeout=4,
+        )
+        ctx.add_shutdown_callback(client.aclose)
+        try:
+            business = await booking_request(client, "GET", "/api/business")
+        except BookingApiError:
+            logger.warning("Appointment API unavailable for room %s", ctx.room.name)
+        else:
+            agent = AppointmentAgent(client, business)
     session = AgentSession(
         vad=ctx.proc.userdata["vad"],
-        turn_handling={"turn_detection": inference.TurnDetector()},
+        turn_handling={
+            "turn_detection": inference.TurnDetector(),
+            "preemptive_generation": {"enabled": not isinstance(agent, AppointmentAgent)},
+        },
         stt=deepgram.STT(model=os.getenv("DEEPGRAM_MODEL", "nova-3"), language="en"),
         llm=LLMSettings.from_env().create(),
         tts=elevenlabs.TTS(
@@ -59,7 +79,7 @@ async def voice_session(ctx: JobContext) -> None:
         if latency is not None:
             logger.info("voice_reply room=%s e2e_ms=%.0f", ctx.room.name, latency * 1000)
 
-    await session.start(agent=Agent(instructions=INSTRUCTIONS), room=ctx.room, record=False)
+    await session.start(agent=agent, room=ctx.room, record=False)
     await session.say("Hi, this is Deskline. How can I help?")
 
 
