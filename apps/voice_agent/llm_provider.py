@@ -2,8 +2,16 @@
 
 import os
 from dataclasses import dataclass
+from importlib.util import find_spec
 
 from livekit.agents import NOT_GIVEN, llm
+from livekit.plugins import google
+
+# LiveKit plugins register on import, which must happen on the main thread.
+if find_spec("livekit.plugins.groq") is not None:
+    from livekit.plugins import groq
+else:
+    groq = None
 
 GEMINI_MODEL = "gemini-3.5-flash-lite"
 PROVIDERS = {
@@ -33,8 +41,6 @@ class LLMSettings:
             raise ValueError(f"Set {self.key_variable} in the root .env file.")
 
         if self.provider == "gemini":
-            from livekit.plugins import google
-
             thinking = {"thinking_level": "minimal"} if self.model == GEMINI_MODEL else NOT_GIVEN
             return google.LLM(
                 model=self.model,
@@ -44,8 +50,6 @@ class LLMSettings:
                 automatic_function_calling_config={"disable": True},
             )
 
-        try:
-            from livekit.plugins import groq
-        except ImportError as exc:
-            raise ValueError("Groq requires the optional livekit-plugins-groq package.") from exc
+        if groq is None:
+            raise ValueError("Groq requires the optional livekit-plugins-groq package.")
         return groq.LLM(model=self.model, api_key=api_key)

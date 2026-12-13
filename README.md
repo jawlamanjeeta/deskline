@@ -24,7 +24,7 @@ Open the root `.env` file locally. It is ignored by Git.
 | `LIVEKIT_URL`, `LIVEKIT_API_KEY`, `LIVEKIT_API_SECRET` | [LiveKit Cloud](https://cloud.livekit.io/). Use the project's `wss://` URL and the key and secret from the same project. |
 | `DEEPGRAM_API_KEY` | [Deepgram Console](https://console.deepgram.com/). |
 | `GOOGLE_API_KEY` | [Google AI Studio](https://aistudio.google.com/api-keys). Use a Gemini Developer API key from a Free Tier project with billing disabled. |
-| `ELEVEN_API_KEY` | [ElevenLabs developer settings](https://elevenlabs.io/app/settings/api-keys). If the default voice is unavailable to your account, set `ELEVEN_VOICE_ID` to a voice you can use. |
+| `ELEVEN_API_KEY` | [ElevenLabs developer settings](https://elevenlabs.io/app/settings/api-keys). Deskline defaults to the premade Bella voice. Use a premade voice with a Free Tier API key. |
 
 The default settings are `LLM_PROVIDER=gemini` and `LLM_MODEL=gemini-3.5-flash-lite`. The worker uses the [official LiveKit Google plugin](https://docs.livekit.io/agents/models/llm/gemini/) with the Gemini Developer API. Visit [Google's pricing page](https://aistudio.google.com/docs/pricing#gemini-3.5-flash-lite) for free-tier availability.
 

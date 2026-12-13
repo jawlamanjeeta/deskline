@@ -1,3 +1,4 @@
+import asyncio
 import json
 import os
 import unittest
@@ -5,7 +6,6 @@ from unittest.mock import patch
 
 from google.genai import types
 from livekit.agents import function_tool, llm
-from livekit.plugins import google
 
 from apps.voice_agent.llm_provider import GEMINI_MODEL, LLMSettings
 
@@ -39,11 +39,22 @@ class LLMSettingsTest(unittest.TestCase):
 
 
 class GeminiStreamingTest(unittest.IsolatedAsyncioTestCase):
+    async def test_worker_job_thread_can_create_gemini(self) -> None:
+        async def create_in_job():
+            model = LLMSettings.from_env().create()
+            try:
+                self.assertEqual(type(model).__module__, "livekit.plugins.google.llm")
+            finally:
+                await model.aclose()
+
+        with patch.dict(os.environ, {"GOOGLE_API_KEY": "test-google-key"}, clear=True):
+            await asyncio.to_thread(lambda: asyncio.run(create_in_job()))
+
     async def test_streams_text_and_structured_tool_calls(self) -> None:
         with patch.dict(os.environ, {"GOOGLE_API_KEY": "test-google-key"}, clear=True):
             model = LLMSettings.from_env().create()
         self.addAsyncCleanup(model.aclose)
-        self.assertIsInstance(model, google.LLM)
+        self.assertEqual(type(model).__module__, "livekit.plugins.google.llm")
         self.assertFalse(model._client.vertexai)
 
         requests = []

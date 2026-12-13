@@ -5,7 +5,7 @@ import os
 from pathlib import Path
 
 from dotenv import load_dotenv
-from livekit.agents import Agent, AgentServer, AgentSession, JobContext, JobProcess, cli, inference
+from livekit.agents import Agent, AgentServer, AgentSession, JobContext, JobProcess, cli, inference, llm
 from livekit.agents.voice import ConversationItemAddedEvent
 from livekit.plugins import deepgram, elevenlabs, silero
 
@@ -41,17 +41,20 @@ async def voice_session(ctx: JobContext) -> None:
         llm=LLMSettings.from_env().create(),
         tts=elevenlabs.TTS(
             model=os.getenv("ELEVEN_MODEL", "eleven_flash_v2_5"),
-            voice_id=os.getenv("ELEVEN_VOICE_ID", "21m00Tcm4TlvDq8ikWAM"),
+            voice_id=os.getenv("ELEVEN_VOICE_ID") or "hpp4J3VqNfWAUOO0d1Us",
         ),
     )
 
     @session.on("conversation_item_added")
     def log_turn(event: ConversationItemAddedEvent) -> None:
-        latency = event.item.metrics.get("e2e_latency")
-        if event.item.role == "assistant" and latency is not None:
+        item = event.item
+        if not isinstance(item, llm.ChatMessage) or item.role != "assistant":
+            return
+        latency = item.metrics.get("e2e_latency")
+        if latency is not None:
             logger.info("voice_reply room=%s e2e_ms=%.0f", ctx.room.name, latency * 1000)
 
-    await session.start(agent=Agent(instructions=INSTRUCTIONS), room=ctx.room)
+    await session.start(agent=Agent(instructions=INSTRUCTIONS), room=ctx.room, record=False)
     await session.say("Hi, this is Deskline. How can I help?")
 
 
