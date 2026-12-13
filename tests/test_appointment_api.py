@@ -2,13 +2,14 @@ import asyncio
 import os
 import unittest
 from datetime import timedelta
-from unittest.mock import patch
+from unittest.mock import AsyncMock, patch
 from uuid import uuid4
 
 from httpx2 import ASGITransport, AsyncClient
 from sqlalchemy import text
 
 from apps.backend.appointments import utc_now
+from apps.backend.calendar_sync import CalendarError, reconcile, sync_one
 from apps.backend.database import make_engine
 from apps.backend.main import app
 from apps.backend.seed_business import Business, seed
@@ -126,3 +127,28 @@ class AppointmentApiTest(unittest.IsolatedAsyncioTestCase):
             )
             self.assertEqual(lookup.status_code, 404)
             self.assertEqual((await self.book("scope")).status_code, 201)
+
+    async def test_calendar_retry_keeps_booking_and_reuses_event_identity(self):
+        created = await self.book("calendar")
+        self.assertEqual(created.status_code, 201, created.text)
+        endpoint = f"/api/appointments/{created.json()['reference']}"
+        sync = AsyncMock(side_effect=[CalendarError("Google Calendar HTTP 503"), None])
+        calendar = unittest.mock.Mock(sync=sync)
+        engine = app.state.appointment_engine
+        self.assertTrue(await sync_one(engine, calendar, self.slug))
+        status = (await self.client.get(endpoint, headers=self.headers)).json()
+        self.assertEqual((status["status"], status["calendar_status"]), ("booked", "retrying"))
+        self.assertFalse(await sync_one(engine, calendar, self.slug))
+        async with engine.begin() as conn:
+            await conn.execute(text("""
+                UPDATE calendar_outbox SET available_at=now() WHERE appointment_id IN (
+                    SELECT a.id FROM appointments a JOIN businesses b ON b.id=a.business_id
+                    WHERE b.slug=:slug
+                )
+            """), {"slug": self.slug})
+        self.assertTrue(await sync_one(engine, calendar, self.slug))
+        self.assertEqual(sync.await_args_list[0], sync.await_args_list[1])
+        status = (await self.client.get(endpoint, headers=self.headers)).json()
+        self.assertEqual(status["calendar_status"], "synced")
+        self.assertEqual(await reconcile(engine, self.slug), 1)
+        self.assertEqual(await reconcile(engine, self.slug), 0)

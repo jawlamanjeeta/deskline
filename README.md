@@ -64,4 +64,19 @@ Copy the sample JSON to define a different business, with its own time zone, ser
 
 For database integration tests, migrate a separate PostgreSQL test database and point `DESKLINE_TEST_DATABASE_URL` to it before running the test suite.
 
+### Google Calendar sync
+
+1. Create a dedicated Google Calendar owned by the Google account you will authorize. Copy its calendar ID into `GOOGLE_CALENDAR_ID` in the root `.env`.
+2. In Google Cloud, enable the Calendar API and create a **Desktop app** OAuth client. If the consent screen is in Testing, add your Google account as a test user. Save the client JSON as `.local/calendar-client.json`. [Google Calendar OAuth setup](https://developers.google.com/workspace/calendar/api/quickstart/python)
+3. Run the authorization command and sign in as the calendar owner. The OAuth client file and saved refresh token are private.
+
+```powershell
+.\.venv\Scripts\python.exe -m apps.backend.calendar_auth
+.\.venv\Scripts\python.exe -m apps.backend.calendar_sync
+```
+
+The worker projects Deskline appointments into the configured calendar. It retries failed jobs and uses stable event IDs to avoid duplicates. PostgreSQL remains the source for availability. Keep bookings and busy times in Deskline, because this worker sends updates to Google Calendar in one direction. The appointment lookup endpoint reports whether the latest change is pending, retrying, or synced.
+
+Use `-m apps.backend.calendar_sync --once` to process ready jobs and exit. Add `--reconcile` to queue appointments for re-sync.
+
 See [project status](PROJECT_STATUS.md) for verification and pending work, [benchmarks](BENCHMARKS.md) for measurement notes, and the [booking spec](docs/phase-1/booking-spec.md) for the demo business rules.

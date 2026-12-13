@@ -14,3 +14,4 @@
 - PostgreSQL owns appointment state. The appointment API checks availability, books, reschedules, and cancels for a configured business.
 - Real PostgreSQL tests cover working hours, overlapping concurrent bookings, tenant-scoped lookups, confirmation validation, and idempotent retries.
 - Appointment writes and Calendar outbox records commit together.
+- The Calendar worker creates, updates, and removes events, retries failures, and can reconcile pending changes. Provider responses are simulated in the automated sync tests. Live Google Calendar verification requires local OAuth consent and a dedicated calendar ID.

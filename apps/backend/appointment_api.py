@@ -7,6 +7,7 @@ from zoneinfo import ZoneInfo
 from fastapi import APIRouter, Depends, Header, HTTPException, Path, Request
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from pydantic import AwareDatetime, BaseModel, ConfigDict, StringConstraints
+from sqlalchemy import text
 
 from apps.backend.appointments import (
     AppointmentError, appointment_view, availability, business_details, business_for,
@@ -77,7 +78,16 @@ async def book_appointment(body: BookAppointment, key: RequestKey, tenant: Tenan
 async def get_appointment(reference: Reference, tenant: Tenant):
     conn, business = tenant
     appointment = await find_appointment(conn, business.id, reference)
-    return appointment_view(appointment, ZoneInfo(business.timezone))
+    outbox = (await conn.execute(text("""
+        SELECT completed_at, last_error FROM calendar_outbox
+        WHERE appointment_id = :id ORDER BY id DESC LIMIT 1
+    """), {"id": appointment.id})).one()
+    status = "pending"
+    if outbox.completed_at:
+        status = "synced"
+    elif outbox.last_error:
+        status = "retrying"
+    return {**appointment_view(appointment, ZoneInfo(business.timezone)), "calendar_status": status}
 
 
 @router.patch("/appointments/{reference}")
