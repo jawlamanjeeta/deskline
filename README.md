@@ -1,6 +1,8 @@
 # Deskline
 
-Deskline is a real-time voice receptionist for a fictional barbershop. The browser playground connects to a LiveKit worker over WebRTC. FastAPI issues a short-lived room token and dispatches the worker. The worker uses Deepgram for streaming transcription, Gemini for streaming text and function calls, and ElevenLabs for speech synthesis.
+Deskline is a real-time voice receptionist designed for businesses of all kinds. The fictional barbershop in the booking spec is an example of how a business can define its own services, hours, and appointment rules.
+
+The browser playground connects to a LiveKit worker over WebRTC. FastAPI issues a short-lived room token and dispatches the worker. The worker uses Deepgram for streaming transcription, Gemini for streaming text and function calls, and ElevenLabs for speech synthesis.
 
 ## Local setup on Windows
 
