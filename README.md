@@ -51,7 +51,7 @@ The local backend health check is available at [127.0.0.1:8000/health](http://12
 pnpm.cmd --dir apps/frontend build
 ```
 
-## Day 2 appointment API
+## Appointment API
 
 Run `docker compose up -d postgres` or use an existing local PostgreSQL instance. Set `DATABASE_URL` and `DESKLINE_BUSINESS_SLUG` in the root `.env` and set `DESKLINE_APPOINTMENT_API_KEY` to a random secret shared by the backend and voice worker. The loopback voice token route remains separate. Keep appointment API access private until operator authentication is added.
 
@@ -81,4 +81,4 @@ The worker projects Deskline appointments into the configured calendar. It retri
 
 Use `-m apps.backend.calendar_sync --once` to process ready jobs and exit. Add `--reconcile` to queue appointments for re-sync.
 
-See [project status](PROJECT_STATUS.md) for verification and pending work, [benchmarks](BENCHMARKS.md) for measurement notes, and the [booking spec](docs/phase-1/booking-spec.md) for the demo business rules.
+See [project status](PROJECT_STATUS.md) for verification and pending work, [benchmarks](BENCHMARKS.md) for measurement notes, and the [booking spec](docs/booking/booking-spec.md) for the demo business rules.

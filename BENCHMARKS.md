@@ -1,6 +1,6 @@
 # Deskline benchmarks
 
-## Day 1 browser baseline · December 13, 2026
+## Initial browser voice benchmark · December 13, 2026
 
 One browser WebRTC room on the local Windows playground, with a LiveKit worker registered in India South. The voice pipeline used Deepgram Nova-3, Gemini 3.5 Flash-Lite, and ElevenLabs Flash v2.5 with the premade Bella voice.
 
