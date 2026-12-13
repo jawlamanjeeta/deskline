@@ -1,0 +1,34 @@
+@import "tailwindcss";
+
+:root {
+  color-scheme: light;
+  background: #f2f5f1;
+  color: #142723;
+  font-family: system-ui, sans-serif;
+}
+
+.shell { width: min(100% - 2.5rem, 42rem); margin-inline: auto; }
+.brand { padding-block: 1.8rem; font-size: 1.2rem; font-weight: 750; }
+.panel {
+  margin-top: clamp(2rem, 10vh, 7rem);
+  padding: clamp(1.5rem, 6vw, 3.5rem);
+  border: 1px solid #d9e4dc;
+  border-radius: 1.5rem;
+  background: #fff;
+  box-shadow: 0 1.5rem 4rem #1a362512;
+}
+
+h1 { margin: 0; font-size: clamp(2rem, 8vw, 3.5rem); font-weight: 720; letter-spacing: -.055em; }
+.intro { margin-top: .65rem; color: #435950; line-height: 1.55; }
+.status { display: flex; align-items: center; gap: .6rem; margin-block: 2rem 1rem; font-weight: 600; }
+.status-dot { width: .6rem; height: .6rem; border-radius: 50%; background: #657b70; }
+.status-dot.active { background: #127246; }
+.actions { display: flex; flex-wrap: wrap; gap: .6rem; }
+button { padding: .72rem 1rem; border-radius: .65rem; font-weight: 650; cursor: pointer; }
+button:disabled { opacity: .55; cursor: default; }
+button:focus-visible { outline: 2px solid #127246; outline-offset: 3px; }
+.primary { background: #135442; color: #fff; }
+.secondary { border: 1px solid #b8ccc0; background: #f2f7f3; color: #142723; }
+.danger { background: #faece8; color: #8f2d21; }
+.audio-button { margin-top: .6rem; }
+.error { margin-top: 1rem; color: #922f24; }

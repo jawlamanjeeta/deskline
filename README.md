@@ -1,0 +1,52 @@
+# Deskline
+
+Deskline is a real-time voice receptionist for a fictional barbershop. The browser playground connects to a LiveKit worker over WebRTC. FastAPI issues a short-lived room token and dispatches the worker. The worker uses Deepgram for streaming transcription, Gemini for streaming text and function calls, and ElevenLabs for speech synthesis.
+
+## Local setup on Windows
+
+Use Python 3.14, Node.js 22, and pnpm 11. Run the setup from the repository root in PowerShell.
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.lock.txt
+pnpm.cmd --dir apps/frontend install --frozen-lockfile
+if (!(Test-Path .env)) { Copy-Item .env.example .env }
+```
+
+### Configure the voice providers
+
+Open the root `.env` file locally. It is ignored by Git.
+
+| Variable | Where to find it |
+|---|---|
+| `LIVEKIT_URL`, `LIVEKIT_API_KEY`, `LIVEKIT_API_SECRET` | [LiveKit Cloud](https://cloud.livekit.io/). Use the project's `wss://` URL and the key and secret from the same project. |
+| `DEEPGRAM_API_KEY` | [Deepgram Console](https://console.deepgram.com/). |
+| `GOOGLE_API_KEY` | [Google AI Studio](https://aistudio.google.com/api-keys). Use a Gemini Developer API key from a Free Tier project with billing disabled. |
+| `ELEVEN_API_KEY` | [ElevenLabs developer settings](https://elevenlabs.io/app/settings/api-keys). If the default voice is unavailable to your account, set `ELEVEN_VOICE_ID` to a voice you can use. |
+
+The default settings are `LLM_PROVIDER=gemini` and `LLM_MODEL=gemini-3.5-flash-lite`. The worker uses the [official LiveKit Google plugin](https://docs.livekit.io/agents/models/llm/gemini/) with the Gemini Developer API. Visit [Google's pricing page](https://aistudio.google.com/docs/pricing#gemini-3.5-flash-lite) for free-tier availability.
+
+To switch back to Groq later, install `livekit-plugins-groq==1.9.2`, set `LLM_PROVIDER=groq`, provide `GROQ_API_KEY`, and clear `LLM_MODEL` to use the Groq default or set it to a supported Groq model. Restart the worker after changing providers.
+
+### Start a browser call
+
+From the repository root, open three PowerShell terminals and run one command in each.
+
+```powershell
+.\.venv\Scripts\python.exe -m uvicorn apps.backend.main:app --host 127.0.0.1 --port 8000
+.\.venv\Scripts\python.exe -m apps.voice_agent.agent dev
+pnpm.cmd --dir apps/frontend dev
+```
+
+Wait for the LiveKit worker to register. Open [Voice playground](http://127.0.0.1:3000), select **Start call**, grant microphone access, and wait for the greeting. Ask a short question, listen for the reply, try mute and unmute, then select **End call**.
+
+The local backend health check is available at [127.0.0.1:8000/health](http://127.0.0.1:8000/health). The token endpoint is for the loopback-only playground. Authenticate callers and apply rate limits before exposing it publicly.
+
+### Verify the local build
+
+```powershell
+.\.venv\Scripts\python.exe -m unittest discover -s tests -v
+pnpm.cmd --dir apps/frontend build
+```
+
+See [project status](PROJECT_STATUS.md) for verification and pending work, [benchmarks](BENCHMARKS.md) for measurement notes, and the [booking spec](docs/phase-1/booking-spec.md) for the demo business rules.
