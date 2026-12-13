@@ -1,6 +1,6 @@
 # Deskline booking spec
 
-Deskline is a voice receptionist for a fictional barbershop. A caller can ask for a haircut, choose an available time, and confirm the appointment by voice. The demo uses a browser microphone and one dedicated Google Calendar test calendar.
+This spec uses a fictional barbershop as a test scenario for Deskline's appointment workflow. In this scenario, a caller asks for a haircut, chooses an available time, and confirms the appointment by voice. The demo uses a browser microphone and one dedicated Google Calendar test calendar.
 
 ## Business rules
 
