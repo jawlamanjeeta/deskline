@@ -5,7 +5,7 @@ Use these as scripts for manual testing and as fixtures for later evaluation. Pa
 ## Test setup
 
 - Freeze the shop's local clock at **Monday, January 4, 2027 at 9:00 a.m. India Standard Time**.
-- Before each scenario, reset the test calendar to one busy block from **Thursday, January 7, 12:00–12:30 p.m.** Leave the rest of the week open unless the scenario says otherwise.
+- Before each scenario, seed one busy appointment from **Thursday, January 7, 12:00–12:30 p.m.** Leave the rest of the week open unless the scenario says otherwise. Sync the fixtures to the dedicated test calendar if you are verifying Calendar.
 - All times below are in `Asia/Kolkata`. Count only events created during the scenario when checking results.
 
 ## 1. Book an available slot
@@ -58,7 +58,7 @@ Use these as scripts for manual testing and as fixtures for later evaluation. Pa
 
 > **Caller** “I’m Sam. Friday at 11 works.”  
 > **Deskline** “Shall I book a 30-minute haircut for Sam on Friday, January 8 at 11 a.m. India Standard Time?”  
-> **Test setup** Add a busy block for 11:00–11:30 a.m. before the caller answers.  
+> **Test setup** Add another appointment for 11:00–11:30 a.m. through Deskline before the caller answers.\
 > **Caller** “Yes.”  
 > **Deskline** “That time was just taken. I can offer 11:30 a.m. or noon. Which works for you?”
 
@@ -67,7 +67,6 @@ Use these as scripts for manual testing and as fixtures for later evaluation. Pa
 ## 7. Recover when the calendar write times out
 
 > **Caller** “Yes, book Friday at 11 for Anika.”  
-> **Test setup** Start from the confirmation in scenario 1. Let Calendar save the event, then simulate a timeout before Deskline receives the result.  
-> **Deskline** “One moment while I check your booking.”
+> **Test setup** Start from the confirmation in scenario 1. Let Calendar save the synced event, then simulate a timeout before Deskline's sync worker receives the result.
 
-**Expected result** — Deskline looks up the matching booking ID and confirms the verified event. Exactly one event exists for the reservation. If verification is also unavailable, Deskline says it could not confirm the booking.
+**Expected result** — The committed Deskline appointment remains booked. The Calendar worker retries with the same event ID and eventually marks the sync complete. Exactly one event exists for the reservation.

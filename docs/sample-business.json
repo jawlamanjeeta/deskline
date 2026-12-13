@@ -1,0 +1,20 @@
+{
+  "slug": "sample-business",
+  "name": "Sample Business",
+  "timezone": "Asia/Kolkata",
+  "slot_minutes": 30,
+  "services": [
+    {"slug": "consultation", "name": "Consultation", "duration_minutes": 30}
+  ],
+  "resources": [
+    {"slug": "front-desk", "name": "Front desk"}
+  ],
+  "hours": [
+    {"weekday": 0, "opens_at": "10:00", "closes_at": "18:00"},
+    {"weekday": 1, "opens_at": "10:00", "closes_at": "18:00"},
+    {"weekday": 2, "opens_at": "10:00", "closes_at": "18:00"},
+    {"weekday": 3, "opens_at": "10:00", "closes_at": "18:00"},
+    {"weekday": 4, "opens_at": "10:00", "closes_at": "18:00"},
+    {"weekday": 5, "opens_at": "10:00", "closes_at": "18:00"}
+  ]
+}

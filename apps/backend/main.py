@@ -1,6 +1,7 @@
 """Development API for the Deskline browser playground."""
 
 import os
+from contextlib import asynccontextmanager
 from datetime import timedelta
 from pathlib import Path
 from uuid import uuid4
@@ -10,9 +11,24 @@ from fastapi import FastAPI, HTTPException, Request, Response
 from livekit import api
 from pydantic import BaseModel
 
+from apps.backend.appointment_api import router as appointment_router
+from apps.backend.database import make_engine
+
 load_dotenv(Path(__file__).resolve().parents[2] / ".env")
 
-app = FastAPI(title="Deskline API")
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    app.state.appointment_engine = make_engine() if os.getenv("DATABASE_URL", "").strip() else None
+    try:
+        yield
+    finally:
+        if app.state.appointment_engine is not None:
+            await app.state.appointment_engine.dispose()
+
+
+app = FastAPI(title="Deskline API", lifespan=lifespan)
+app.include_router(appointment_router)
 
 
 class VoiceToken(BaseModel):

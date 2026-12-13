@@ -51,4 +51,17 @@ The local backend health check is available at [127.0.0.1:8000/health](http://12
 pnpm.cmd --dir apps/frontend build
 ```
 
+## Day 2 appointment API
+
+Run `docker compose up -d postgres` or use an existing local PostgreSQL instance. Set `DATABASE_URL` and `DESKLINE_BUSINESS_SLUG` in the root `.env` and set `DESKLINE_APPOINTMENT_API_KEY` to a random secret shared by the backend and voice worker. The loopback voice token route remains separate. Keep appointment API access private until operator authentication is added.
+
+```powershell
+.\.venv\Scripts\python.exe -m alembic upgrade head
+.\.venv\Scripts\python.exe -m apps.backend.seed_business docs/sample-business.json
+```
+
+Copy the sample JSON to define a different business, with its own time zone, services, resources, and weekly hours. Set `DESKLINE_BUSINESS_SLUG` to the matching slug and restart the API. The API selects that business server-side and uses PostgreSQL for slot availability. The API description is at [localhost:8000/docs](http://127.0.0.1:8000/docs).
+
+For database integration tests, migrate a separate PostgreSQL test database and point `DESKLINE_TEST_DATABASE_URL` to it before running the test suite.
+
 See [project status](PROJECT_STATUS.md) for verification and pending work, [benchmarks](BENCHMARKS.md) for measurement notes, and the [booking spec](docs/phase-1/booking-spec.md) for the demo business rules.
