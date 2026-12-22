@@ -24,7 +24,7 @@ Appointment writes go through the backend. PostgreSQL holds the authoritative bo
 
 ## Run locally
 
-The commands below use Windows PowerShell. Install Python 3.14, Node.js 22, pnpm 11, and either Docker Compose or PostgreSQL 17.
+The commands below use Windows PowerShell. Install Python 3.14, Node.js 22, pnpm 10, and either Docker Compose or PostgreSQL 17.
 
 ### Install dependencies
 
