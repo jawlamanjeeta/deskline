@@ -5,7 +5,7 @@ from unittest.mock import Mock, PropertyMock, patch
 from httpx2 import AsyncClient, MockTransport, Response
 from livekit.agents import Agent, StopResponse, llm
 
-from apps.voice_agent.appointment_agent import AppointmentAgent
+from apps.voice_agent.appointment_agent import AppointmentAgent, WorkspaceAppointmentAgent
 
 
 class VoiceAppointmentTest(unittest.IsolatedAsyncioTestCase):
@@ -64,3 +64,12 @@ class VoiceAppointmentTest(unittest.IsolatedAsyncioTestCase):
         with self.assertRaises(StopResponse):
             await self.say("Yes.")
         self.assertEqual(self.calls, [])
+
+    async def test_knowledge_tool_joins_search_keywords(self):
+        agent = WorkspaceAppointmentAgent(self.agent.client, {"name": "Test Business", "timezone": "Asia/Kolkata"})
+
+        await agent.search_business_knowledge(keywords=["parking", "visitors"])
+
+        self.assertEqual(len(self.calls), 1)
+        self.assertEqual(self.calls[0].url.path, "/api/knowledge/search")
+        self.assertEqual(self.calls[0].url.params["q"], "parking visitors")

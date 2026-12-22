@@ -1,0 +1,17 @@
+.form { max-width: 53rem; }
+.heading { display: flex; align-items: end; justify-content: space-between; flex-wrap: wrap; gap: .6rem 1rem; max-width: 53rem; }
+.testLink { display: inline-flex; align-items: center; gap: .45rem; min-height: 2.75rem; padding: .55rem .72rem; border: 1px solid #e9e0ea; border-radius: .65rem; color: #533775; background: #fff; font-weight: 730; font-size: .9rem; }
+.testLink:hover { background: #f4edf7; }
+.scope { margin-top: .85rem; color: #605468; font-size: .88rem; }
+.scope a { display: inline-flex; align-items: center; gap: .22rem; color: #533775; text-decoration: underline; text-underline-offset: .15em; font-weight: 700; }
+.rows { display: grid; gap: .65rem; margin-top: .65rem; }
+.serviceRow, .dayRow { padding-block: .65rem; border-top: 1px solid #ede5ee; }
+.serviceRow > button { margin-top: .5rem; }
+.dayRow { display: grid; grid-template-columns: 9.5rem minmax(0, 1fr); align-items: center; gap: .7rem; }
+.day { display: flex; align-items: center; gap: .6rem; font-weight: 650; }
+.day input { width: 1rem; height: 1rem; accent-color: #59377b; }
+.add { margin-top: .55rem; padding: .5rem .8rem; background: #f1e7f6; color: #492769; border-radius: .6rem; font-weight: 700; cursor: pointer; }
+.add:disabled { opacity: .6; cursor: default; }
+.footer { display: flex; align-items: center; flex-wrap: wrap; gap: .65rem 1rem; }
+.footer > p[role="status"] { color: #355524; }
+@media (max-width: 520px) { .dayRow { grid-template-columns: 1fr; } }

@@ -1,0 +1,26 @@
+.page { max-width: 82rem; }
+.header { display: flex; align-items: flex-end; justify-content: space-between; flex-wrap: wrap; gap: 1rem; }
+.ranges { display: flex; padding: .25rem; border: 1px solid #e4d8e8; border-radius: .8rem; background: #f7eff9; }
+.ranges a { padding: .5rem .75rem; border-radius: .55rem; font-size: .88rem; color: #492769; }
+.ranges a[aria-current] { background: #fff; color: #392253; box-shadow: 0 1px 3px #3c1d4e20; font-weight: 750; }
+.metrics, .charts { display: grid; gap: .9rem; margin-top: 1.25rem; }
+.metrics { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.charts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.metrics > div, .chart, .tablePanel, .empty { border: 1px solid #e4d8e8; border-radius: 1rem; background: #fff; padding: 1rem; }
+.metrics dt { font-weight: 700; font-size: .89rem; }
+.metrics dd { margin-block: .4rem; color: #392253; font-size: clamp(1.6rem, 3vw, 2.3rem); font-weight: 750; font-variant-numeric: tabular-nums; }
+.metrics p, .definitions, .chartEmpty { color: #605468; font-size: .86rem; line-height: 1.5; }
+.chart h2 { font: 400 2rem/1.1 "Instrument Serif", Georgia, serif; margin-bottom: .65rem; }
+.chart:last-child { grid-column: 1 / -1; }
+.plot { height: 15rem; min-width: 0; font-size: .8rem; }
+.chartEmpty { display: grid; place-items: center; min-height: 7rem; padding: 1rem; background: #fbf8fc; border-radius: .6rem; }
+.empty, .tablePanel { margin-top: 1.25rem; }
+.empty p { margin-bottom: .45rem; }
+.tablePanel summary { font-weight: 700; cursor: pointer; }
+.scroll { margin-top: .65rem; overflow-x: auto; }
+.scroll table { width: 100%; font-size: .86rem; }
+.scroll th, .scroll td { padding: .5rem; text-align: left; border-bottom: 1px solid #ede5ee; white-space: nowrap; }
+.definitions { display: grid; gap: .35rem; margin-top: 1rem; }
+@media (max-width: 960px) { .metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 760px) { .charts { grid-template-columns: 1fr; } }
+@media (max-width: 410px) { .metrics { grid-template-columns: 1fr; } }

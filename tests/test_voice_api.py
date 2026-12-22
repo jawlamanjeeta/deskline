@@ -3,9 +3,10 @@ import unittest
 from unittest.mock import patch
 
 import jwt
-from httpx2 import ASGITransport, AsyncClient
+from httpx2 import ASGITransport, AsyncClient, ConnectError, MockTransport, Response
 
 from apps.backend.main import app
+from apps.backend.voice_status import worker_status
 
 LIVEKIT_CONFIG = {
     "LIVEKIT_URL": "wss://deskline.example.test",
@@ -28,6 +29,21 @@ class VoiceApiTest(unittest.IsolatedAsyncioTestCase):
     async def test_rejects_non_json_token_requests(self) -> None:
         response = await self.client.post("/api/voice/token", data={"request": "token"})
         self.assertEqual(response.status_code, 415)
+
+    async def test_worker_health_reports_probe_results(self) -> None:
+        for code, expected in ((200, "healthy"), (503, "unhealthy"), (404, "unchecked"), (None, "unreachable")):
+            with self.subTest(code=code):
+                def probe(request):
+                    self.assertEqual(str(request.url), "http://worker.example.test:8081/")
+                    if code is None:
+                        raise ConnectError("worker unavailable", request=request)
+                    return Response(code)
+
+                with (patch.dict(os.environ, {"DESKLINE_VOICE_HEALTH_URL": "http://worker.example.test:8081/"}),
+                      patch("apps.backend.voice_status.AsyncClient", side_effect=lambda **options: AsyncClient(
+                          transport=MockTransport(probe), **options))):
+                    self.assertEqual(await worker_status(), expected)
+        self.assertEqual((await self.client.get("/api/voice/status")).status_code, 401)
 
     async def test_issues_isolated_microphone_tokens_with_explicit_dispatch(self) -> None:
         with patch.dict(os.environ, LIVEKIT_CONFIG):

@@ -1,0 +1,84 @@
+.shell {
+  width: min(100% - 2.5rem, 30rem);
+  margin: clamp(2rem, 9vh, 6rem) auto 3rem;
+}
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: .55rem;
+  font-size: 1.2rem;
+  font-weight: 800;
+  letter-spacing: -.045em;
+  color: #492769;
+  margin-bottom: 1rem;
+}
+.card {
+  padding: clamp(1.35rem, 5vw, 2.55rem);
+  border: 1px solid #e6dce9;
+  background: #fff;
+  border-radius: 1.4rem;
+  box-shadow: 0 1rem 3rem #34264112;
+}
+.card h1 { font: 400 clamp(2.8rem, 7vw, 4rem)/.98 "Instrument Serif", Georgia, serif; }
+.lead { color: #594e5c; margin-top: .65rem; line-height: 1.5; }
+.form { display: grid; gap: .9rem; margin-top: 1.45rem; }
+.form label { display: grid; gap: .35rem; font-size: .93rem; font-weight: 680; }
+.form input:not([type="hidden"]) {
+  width: 100%;
+  min-height: 2.8rem;
+  padding: .58rem .75rem;
+  border: 1px solid #c9bdcf;
+  border-radius: .65rem;
+  font-weight: 450;
+}
+.hint { color: #605468; font-size: .81rem; font-weight: 450; }
+.forgot { justify-self: end; }
+.forgot, .alternate a, .error a { color: #59377b; font-weight: 700; text-decoration: underline; text-underline-offset: .16em; }
+.submit {
+  min-height: 2.9rem;
+  padding: .65rem 1rem;
+  background: #e4f599;
+  border-radius: .7rem;
+  font-weight: 760;
+  cursor: pointer;
+}
+.submit:hover { background: #d9ed7c; }
+.submit:disabled { opacity: .6; cursor: default; }
+.alternate { margin-top: 1.2rem; color: #594e5c; font-size: .9rem; }
+.notice, .error { margin-top: .8rem; padding: .65rem .8rem; border-radius: .6rem; font-size: .88rem; }
+.notice { background: #edf3d5; color: #344925; }
+.error { background: #faece8; color: #8f2d21; }
+
+.shell:has(.signInSplit) {
+  width: min(100% - 2.5rem, 72rem);
+}
+.card:has(.signInSplit) {
+  padding: 0;
+  overflow: hidden;
+}
+.signInSplit {
+  display: grid;
+  grid-template-columns: minmax(0, 1.18fr) minmax(0, 1fr);
+  align-items: stretch;
+}
+.signInArtwork {
+  display: grid;
+  align-items: center;
+  min-width: 0;
+  padding: clamp(1rem, 3vw, 2.6rem);
+  background: radial-gradient(ellipse at 46% 43%, #442940, #1b1323 76%);
+}
+.signInArtwork figure {
+  border-color: #a36d99;
+  box-shadow: 0 1.5rem 3.5rem #140c1c99;
+}
+.signInForm {
+  align-self: center;
+  padding: clamp(1.35rem, 4vw, 3.5rem);
+}
+@media (max-width: 720px) {
+  .shell:has(.signInSplit) { width: min(100% - 2rem, 30rem); }
+  .signInSplit { display: flex; flex-direction: column-reverse; }
+  .signInForm { align-self: stretch; }
+  .signInArtwork figure > div { height: clamp(10rem, 45vw, 15rem); }
+}

@@ -1,0 +1,12 @@
+.columns { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 1rem; align-items: start; margin-top: 1.4rem; }
+.form { display: grid; gap: .65rem; margin-block: .85rem; }
+.form label { display: grid; gap: .3rem; font-size: .9rem; font-weight: 700; }
+.form input, .form textarea { width: 100%; padding: .55rem .7rem; border: 1px solid #c9bdcf; border-radius: .6rem; font-weight: 450; }
+.form textarea { resize: vertical; }
+.form input::file-selector-button { border: 0; background: #f1e7f6; color: #492769; padding: .35rem .6rem; border-radius: .4rem; margin-right: .6rem; cursor: pointer; }
+.saved { color: #355524; font-size: .88rem; }
+.items { margin-top: 1rem; }
+.item { padding-block: .75rem; border-top: 1px solid #ede5ee; overflow-wrap: anywhere; }
+.item summary { cursor: pointer; font-weight: 700; }
+.document { display: flex; align-items: start; justify-content: space-between; gap: .75rem; }
+@media (max-width: 850px) { .columns { grid-template-columns: 1fr; } }

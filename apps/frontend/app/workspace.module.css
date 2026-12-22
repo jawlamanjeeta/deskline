@@ -1,0 +1,28 @@
+.frame { width: min(100% - 2.5rem, 48rem); margin-inline: auto; padding-bottom: 3rem; }
+.top { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding-block: 1rem; }
+.brand { display: inline-flex; align-items: center; gap: .55rem; color: #492769; font-size: 1.25rem; font-weight: 800; }
+.textButton { color: #59377b; font-size: .9rem; font-weight: 700; text-decoration: underline; text-underline-offset: .15em; cursor: pointer; white-space: nowrap; }
+.setup h1 { margin-top: 1.2rem; font: 400 clamp(3rem, 7vw, 4.8rem)/.99 "Instrument Serif", Georgia, serif; }
+.lead { color: #594e5c; margin-top: .65rem; line-height: 1.5; }
+.setupForm { display: grid; gap: 1rem; margin-top: 1.5rem; }
+.setupForm fieldset, .tile { margin: 0; padding: clamp(.9rem, 3vw, 1.5rem); border: 1px solid #e4d8e8; border-radius: 1rem; background: #fff; }
+.setupForm legend { padding-inline: .35rem; font-weight: 760; color: #492769; }
+.fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+.fields label { display: grid; align-content: start; gap: .35rem; font-size: .9rem; font-weight: 680; }
+.fields input { min-width: 0; min-height: 2.75rem; padding: .5rem .7rem; border: 1px solid #c9bdcf; border-radius: .6rem; font-weight: 450; }
+.hint { color: #605468; font-size: .82rem; font-weight: 450; overflow-wrap: anywhere; }
+.days { display: flex; gap: .7rem 1rem; flex-wrap: wrap; margin-bottom: 1rem; }
+.days label { display: flex; gap: .3rem; align-items: center; font-size: .88rem; }
+.days input { accent-color: #59377b; width: 1rem; height: 1rem; }
+.submit { justify-self: start; min-height: 2.9rem; padding: .65rem 1rem; background: #e4f599; border-radius: .7rem; font-weight: 760; cursor: pointer; }
+.submit:disabled { opacity: .6; cursor: default; }
+.error { padding: .65rem .8rem; border-radius: .6rem; font-size: .88rem; background: #faece8; color: #8f2d21; }
+.overview { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; margin-top: 1.6rem; }
+.tile h2 { display: flex; align-items: center; gap: .5rem; font: 400 2rem/1.05 "Instrument Serif", Georgia, serif; }
+.tile ul, .tile dl { margin-top: .85rem; }
+.tile li, .tile dl div { display: flex; justify-content: space-between; gap: .5rem; padding-block: .5rem; border-top: 1px solid #ede5ee; font-size: .92rem; }
+.tile li span, .tile dd { color: #605468; white-space: nowrap; }
+.hours { grid-column: 1 / -1; }
+@media (max-width: 680px) {
+  .fields, .overview { grid-template-columns: 1fr; }
+}

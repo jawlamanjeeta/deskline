@@ -1,0 +1,78 @@
+.shell {
+  --ink: #292039;
+  --muted: #655970;
+  --surface: #fffdfa;
+  --line: #e9e0ea;
+  --sidebar: #f6f0f8;
+  --accent: #533775;
+  display: grid;
+  grid-template-columns: 15rem minmax(0, 1fr);
+  min-height: 100dvh;
+  color: var(--ink);
+}
+
+.sidebar {
+  position: sticky;
+  top: 0;
+  height: 100dvh;
+  overflow-y: auto;
+  padding: 1.35rem 1rem;
+  background: var(--sidebar);
+  border-right: 1px solid var(--line);
+}
+
+.brand { display: inline-flex; align-items: center; gap: .65rem; font-size: 1.25rem; font-weight: 780; letter-spacing: -.035em; }
+.brand span { display: grid; place-items: center; width: 2.25rem; height: 2.25rem; border-radius: .75rem; color: #fff; background: #4c306a; }
+.sidebar > .brand { margin: 0 .45rem 1.6rem; }
+.navigation { display: grid; gap: 1.2rem; }
+.group p { margin: 0 .65rem .3rem; color: var(--muted); font-size: .75rem; font-weight: 700; }
+.group ul { display: grid; gap: .15rem; }
+.navigation a { display: flex; align-items: center; gap: .6rem; min-height: 2.65rem; padding: .45rem .65rem; border-radius: .55rem; font-size: .9rem; }
+.navigation a svg { flex: none; color: var(--accent); }
+.navigation a:hover { background: #eee4f2; }
+.navigation a[aria-current] { background: #e9ddf1; color: #38204f; font-weight: 750; }
+.publicDemo { border-top: 1px solid var(--line); }
+.publicDemo svg:last-child { margin-left: auto; }
+
+.workspace { min-width: 0; }
+.header {
+  position: sticky;
+  top: 0;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+  min-height: 4.2rem;
+  padding: .55rem clamp(1rem, 3vw, 2.8rem);
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+}
+.workspaceName { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 750; }
+.account { position: relative; flex: none; margin-left: auto; }
+.account summary { max-width: min(13rem, 31vw); min-height: 2.75rem; padding: .65rem .6rem .45rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; cursor: pointer; color: var(--accent); font-size: .84rem; font-weight: 680; }
+.accountIcon { display: none; }
+.accountMenu { position: absolute; top: calc(100% + .35rem); right: 0; display: grid; gap: .2rem; width: min(15rem, calc(100vw - 2rem)); padding: .55rem; border: 1px solid var(--line); border-radius: .7rem; background: var(--surface); box-shadow: 0 12px 25px #30203914; }
+.accountMenu p { padding: .45rem .55rem; overflow-wrap: anywhere; color: var(--muted); font-size: .78rem; }
+.accountMenu button { width: 100%; min-height: 2.75rem; padding: .4rem .55rem; border-radius: .4rem; text-align: left; font-size: .87rem; cursor: pointer; }
+.accountMenu button:hover { background: var(--sidebar); }
+
+.main { max-width: 94rem; margin-inline: auto; padding: 1.65rem clamp(1rem, 3vw, 2.8rem) 3rem; }
+.main h1 { font: 400 clamp(2.6rem, 5vw, 4rem)/1.04 "Instrument Serif", Georgia, serif; overflow-wrap: anywhere; }
+.mobileNav { display: none; }
+.menuButton { display: grid; place-items: center; flex: none; width: 2.75rem; height: 2.75rem; border: 1px solid var(--line); border-radius: .6rem; color: var(--accent); cursor: pointer; }
+.menuButton:hover { background: #eee4f2; }
+.drawer { position: fixed; inset: 0 auto 0 0; width: min(19rem, calc(100vw - 2rem)); max-width: none; height: 100dvh; max-height: none; margin: 0; overflow-y: auto; overscroll-behavior: contain; padding: 1rem; background: var(--sidebar); color: var(--ink); }
+.drawer::backdrop { background: #2d1c3c70; }
+.drawerHeader { display: flex; align-items: center; justify-content: space-between; gap: .5rem; margin-bottom: 1.35rem; }
+
+@media (max-width: 760px) {
+  .shell { grid-template-columns: minmax(0, 1fr); }
+  .sidebar { display: none; }
+  .mobileNav { display: block; }
+  .drawer .navigation a { min-height: 2.75rem; }
+  .main { padding-top: 1.25rem; }
+  .account summary { display: grid; place-items: center; width: 2.75rem; padding: 0; border: 1px solid var(--line); border-radius: .6rem; }
+  .account summary::-webkit-details-marker { display: none; }
+  .accountName { display: none; }
+  .accountIcon { display: block; }
+}

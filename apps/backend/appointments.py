@@ -4,6 +4,7 @@ import hashlib
 import json
 from datetime import UTC, date, datetime, timedelta
 from secrets import token_hex
+from typing import Literal
 from uuid import uuid4
 from zoneinfo import ZoneInfo
 
@@ -22,12 +23,27 @@ def utc_now() -> datetime:
     return datetime.now(UTC)
 
 
-async def business_for(conn: AsyncConnection, slug: str):
-    result = await conn.execute(text("SELECT * FROM businesses WHERE slug = :slug"), {"slug": slug})
+async def business_for(conn: AsyncConnection, slug: str, *, lock: bool = False):
+    statement = "SELECT * FROM businesses WHERE slug = :slug"
+    if lock:
+        statement += " FOR SHARE"
+    result = await conn.execute(text(statement), {"slug": slug})
     business = result.mappings().one_or_none()
     if business is None:
         raise AppointmentError(503, "Configure a business before accepting appointments.")
     return business
+
+
+async def business_for_account(conn: AsyncConnection, user_id, *, lock: Literal["share", "update"] | None = None):
+    statement = """
+        SELECT b.* FROM business_memberships m
+        JOIN businesses b ON b.id=m.business_id
+        WHERE m.user_id=:user ORDER BY b.slug LIMIT 1
+    """
+    if lock:
+        statement += {"share": " FOR SHARE OF b", "update": " FOR UPDATE OF b"}[lock]
+    result = await conn.execute(text(statement), {"user": user_id})
+    return result.mappings().one_or_none()
 
 
 async def business_details(conn: AsyncConnection, business) -> dict:
@@ -67,7 +83,7 @@ def within_hours(start: datetime, end: datetime, zone: ZoneInfo, hours) -> bool:
     )
 
 
-async def availability(conn: AsyncConnection, business, service: str, day: date) -> dict:
+async def availability(conn: AsyncConnection, business, service: str, day: date, *, moving=None) -> dict:
     zone = ZoneInfo(business.timezone)
     duration, hours = await slot_settings(conn, business, service, day)
     response = {"timezone": business.timezone, "slots": []}
@@ -82,8 +98,9 @@ async def availability(conn: AsyncConnection, business, service: str, day: date)
     result = await conn.execute(text("""
         SELECT resource_slug, starts_at, ends_at FROM appointments
         WHERE business_id = :id AND cancelled_at IS NULL AND starts_at < :end AND ends_at > :start
+          AND id IS DISTINCT FROM CAST(:moving AS uuid)
     """), {"id": business.id, "start": opening.replace(tzinfo=zone, fold=0),
-           "end": closing.replace(tzinfo=zone, fold=1)})
+           "end": closing.replace(tzinfo=zone, fold=1), "moving": moving})
     busy = result.all()
     resource_rows = resources.all()
     slots = []
@@ -143,6 +160,40 @@ def appointment_view(row, zone: ZoneInfo) -> dict:
         "starts_at": row.starts_at.astimezone(zone).isoformat(),
         "ends_at": row.ends_at.astimezone(zone).isoformat(),
     }
+
+
+def sync_status(row) -> str:
+    if row and row.completed_at:
+        return "synced"
+    if row and row.last_error:
+        return "retrying"
+    return "pending"
+
+
+async def list_appointments(conn: AsyncConnection, business, start: date, end: date) -> list[dict]:
+    if not 1 <= (end - start).days <= 62:
+        raise AppointmentError(422, "Choose an appointment window of one to 62 days.")
+    zone = ZoneInfo(business.timezone)
+    result = await conn.execute(text("""
+        SELECT a.reference, a.customer_name, a.service_slug, a.resource_slug,
+               a.starts_at, a.ends_at, a.cancelled_at, s.name AS service_name,
+               r.name AS resource_name, latest.completed_at, latest.last_error
+        FROM appointments a
+        JOIN services s ON s.business_id=a.business_id AND s.slug=a.service_slug
+        JOIN resources r ON r.business_id=a.business_id AND r.slug=a.resource_slug
+        LEFT JOIN LATERAL (
+            SELECT completed_at, last_error FROM calendar_outbox
+            WHERE appointment_id=a.id ORDER BY id DESC LIMIT 1
+        ) latest ON true
+        WHERE a.business_id=:id AND a.starts_at >= :start AND a.starts_at < :end
+        ORDER BY a.starts_at, a.reference
+    """), {"id": business.id, "start": datetime.combine(start, datetime.min.time(), zone),
+           "end": datetime.combine(end, datetime.min.time(), zone)})
+    return [{
+        **appointment_view(row, zone), "customer_name": row.customer_name,
+        "service_name": row.service_name, "resource_name": row.resource_name,
+        "calendar_status": sync_status(row),
+    } for row in result]
 
 
 async def find_appointment(conn: AsyncConnection, business_id, reference: str, *, lock=False):

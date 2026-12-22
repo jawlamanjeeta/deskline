@@ -9,6 +9,7 @@ from zoneinfo import ZoneInfo
 
 from pydantic import BaseModel, Field, field_validator, model_validator
 from sqlalchemy import text
+from sqlalchemy.ext.asyncio import AsyncConnection
 
 from apps.backend.appointment_api import Slug
 from apps.backend.database import make_engine
@@ -52,36 +53,46 @@ class Business(Resource):
         return value
 
 
+async def save_business(conn: AsyncConnection, spec: Business):
+    result = await conn.execute(text("""
+        INSERT INTO businesses(id, slug, name, timezone, slot_minutes)
+        VALUES (:id, :slug, :name, :timezone, :slot_minutes)
+        ON CONFLICT (slug) DO UPDATE SET name = excluded.name,
+            timezone = excluded.timezone, slot_minutes = excluded.slot_minutes
+        RETURNING id
+    """), {**spec.model_dump(exclude={"services", "resources", "hours"}), "id": uuid4()})
+    business_id = result.scalar_one()
+    await save_schedule(conn, business_id, spec.services, spec.hours)
+    await conn.execute(text("""
+        INSERT INTO resources(business_id, slug, name)
+        VALUES (:business_id, :slug, :name)
+        ON CONFLICT (business_id, slug) DO UPDATE SET name = excluded.name
+    """), [dict(resource.model_dump(), business_id=business_id) for resource in spec.resources])
+    return business_id
+
+
+async def save_schedule(conn: AsyncConnection, business_id, services: list[Service], hours: list[Hours]) -> None:
+    await conn.execute(text("""
+        INSERT INTO services(business_id, slug, name, duration_minutes)
+        VALUES (:business_id, :slug, :name, :duration_minutes)
+        ON CONFLICT (business_id, slug) DO UPDATE SET name = excluded.name,
+            duration_minutes = excluded.duration_minutes
+    """), [dict(service.model_dump(), business_id=business_id) for service in services])
+    await conn.execute(
+        text("DELETE FROM working_hours WHERE business_id = :id"), {"id": business_id}
+    )
+    if hours:
+        await conn.execute(text("""
+            INSERT INTO working_hours(business_id, weekday, opens_at, closes_at)
+            VALUES (:business_id, :weekday, :opens_at, :closes_at)
+        """), [dict(day.model_dump(), business_id=business_id) for day in hours])
+
+
 async def seed(spec: Business) -> None:
     engine = make_engine()
     try:
         async with engine.begin() as conn:
-            result = await conn.execute(text("""
-                INSERT INTO businesses(id, slug, name, timezone, slot_minutes)
-                VALUES (:id, :slug, :name, :timezone, :slot_minutes)
-                ON CONFLICT (slug) DO UPDATE SET name = excluded.name,
-                    timezone = excluded.timezone, slot_minutes = excluded.slot_minutes
-                RETURNING id
-            """), {**spec.model_dump(exclude={"services", "resources", "hours"}), "id": uuid4()})
-            business_id = result.scalar_one()
-            await conn.execute(text("""
-                INSERT INTO services(business_id, slug, name, duration_minutes)
-                VALUES (:business_id, :slug, :name, :duration_minutes)
-                ON CONFLICT (business_id, slug) DO UPDATE SET name = excluded.name,
-                    duration_minutes = excluded.duration_minutes
-            """), [dict(service.model_dump(), business_id=business_id) for service in spec.services])
-            await conn.execute(text("""
-                INSERT INTO resources(business_id, slug, name)
-                VALUES (:business_id, :slug, :name)
-                ON CONFLICT (business_id, slug) DO UPDATE SET name = excluded.name
-            """), [dict(resource.model_dump(), business_id=business_id) for resource in spec.resources])
-            await conn.execute(
-                text("DELETE FROM working_hours WHERE business_id = :id"), {"id": business_id}
-            )
-            await conn.execute(text("""
-                INSERT INTO working_hours(business_id, weekday, opens_at, closes_at)
-                VALUES (:business_id, :weekday, :opens_at, :closes_at)
-            """), [dict(hours.model_dump(), business_id=business_id) for hours in spec.hours])
+            await save_business(conn, spec)
     finally:
         await engine.dispose()
 
