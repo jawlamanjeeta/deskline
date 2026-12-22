@@ -2,6 +2,8 @@
 
 import argparse
 import asyncio
+import base64
+import json
 import logging
 import os
 from datetime import datetime
@@ -132,7 +134,12 @@ async def run(once: bool, reconcile_all: bool) -> None:
         raise SystemExit("Use the ID of a dedicated calendar for Deskline.")
     token_path = os.getenv("GOOGLE_CALENDAR_TOKEN_FILE", DEFAULT_TOKEN)
     try:
-        credentials = Credentials.from_authorized_user_file(token_path, [CALENDAR_SCOPE])
+        encoded = os.getenv("GOOGLE_CALENDAR_TOKEN_B64", "").strip()
+        if encoded:
+            document = json.loads(base64.b64decode(encoded, validate=True))
+            credentials = Credentials.from_authorized_user_info(document, [CALENDAR_SCOPE])
+        else:
+            credentials = Credentials.from_authorized_user_file(token_path, [CALENDAR_SCOPE])
     except (OSError, ValueError) as exc:
         raise SystemExit("Run the local calendar_auth command before starting Calendar sync.") from exc
     engine = make_engine()
@@ -154,6 +161,15 @@ async def run(once: bool, reconcile_all: bool) -> None:
                     await asyncio.sleep(1)
     finally:
         await engine.dispose()
+
+
+async def run_background() -> None:
+    while True:
+        try:
+            await run(once=False, reconcile_all=False)
+        except (Exception, SystemExit) as exc:
+            logger.warning("Calendar sync stopped (%s). Retrying in 60 seconds.", type(exc).__name__)
+        await asyncio.sleep(60)
 
 
 if __name__ == "__main__":

@@ -37,13 +37,19 @@ async def lifespan(app: FastAPI):
     app.state.appointment_engine = make_engine() if os.getenv("DATABASE_URL", "").strip() else None
     engine = app.state.appointment_engine
     retention = asyncio.create_task(run_transcript_retention(engine)) if engine is not None else None
+    calendar = None
+    if engine is not None and os.getenv("DESKLINE_CALENDAR_BACKGROUND") == "1":
+        from apps.backend.calendar_sync import run_background
+
+        calendar = asyncio.create_task(run_background())
     try:
         yield
     finally:
-        if retention is not None:
-            retention.cancel()
-            with suppress(asyncio.CancelledError):
-                await retention
+        for task in (retention, calendar):
+            if task is not None:
+                task.cancel()
+                with suppress(asyncio.CancelledError):
+                    await task
         if engine is not None:
             await engine.dispose()
 

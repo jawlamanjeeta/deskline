@@ -11,7 +11,8 @@ def calendar_configured(business_slug: str) -> bool:
     token = Path(os.getenv("GOOGLE_CALENDAR_TOKEN_FILE") or ".local/calendar-token.json")
     return (business_slug == os.getenv("DESKLINE_BUSINESS_SLUG", "").strip()
             and bool(calendar) and calendar.lower() != "primary"
-            and (Path(__file__).resolve().parents[2] / token).is_file())
+            and (bool(os.getenv("GOOGLE_CALENDAR_TOKEN_B64", "").strip())
+                 or (Path(__file__).resolve().parents[2] / token).is_file()))
 
 
 def password_email_mode() -> str:
